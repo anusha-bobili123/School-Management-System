@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Report</title>
+    <link rel="stylesheet" href="../static/style.css">
+
+    <style>
+        /* Top popup animation (optional but nice) */
+        #topPopup {
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from { top: -100px; opacity: 0; }
+            to { top: 10px; opacity: 1; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">School App</div>
+        <ul class="nav-links">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/addstudent">AddStudent</a></li>
+            <li><a href="/report">Report</a></li>
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+    </nav>
+
+    <h2 style="text-align:center;">Student Report</h2>
+
+    <!--  TOP POPUP -->
+    <div id="topPopup" style="
+        display:none;
+        position:fixed;
+        top:10px;
+        left:50%;
+        transform:translateX(-50%);
+        background:white;
+        padding:20px;
+        border:2px solid black;
+        width:40%;
+        z-index:999;
+    ">
+        <div id="popupContent"></div>
+
+        <div style="text-align:center; margin-top:10px;">
+            <button onclick="closeTopPopup()">Close</button>
+        </div>
+    </div>
+
+    <div id="table-container"></div>
+    <div id="pagination" style="text-align:center; padding:20px;"></div>
+
+<script>
+
+let currentPage = 1
+const limit = 2
+
+// ================= LOAD DATA =================
+async function loadData(page = 1) {
+
+    currentPage = page
+
+    const response = await fetch(`/view?page=${page}&limit=${limit}`)
+    const result = await response.json()
+
+    const data = result.data
+    const totalRecords = result.total
+
+    const container = document.getElementById("table-container")
+
+    if (data.length === 0) {
+        container.innerHTML = "<h3 style='text-align:center'>No Records Found</h3>"
+        return
+    }
+
+    container.innerHTML = ""
+
+    const table = document.createElement("table")
+    table.border = "1"
+    table.style.width = "100%"
+    table.style.textAlign = "center"
+
+    const headerRow = document.createElement("tr")
+
+    const headers = [
+        "Name", "Gender", "Phone", "Email",
+        "Course", "Country", "State", "City",
+        "Photo", "Actions"
+    ]
+
+    headers.forEach(text => {
+        const th = document.createElement("th")
+        th.innerText = text
+        headerRow.appendChild(th)
+    })
+
+    table.appendChild(headerRow)
+
+    data.forEach(record => {
+
+        const row = document.createElement("tr")
+
+        row.innerHTML = `
+<td>${record.name}</td>
+<td>${record.gender}</td>
+<td>${record.contact}</td>
+<td>${record.email}</td>
+<td>${record.courses}</td>
+<td>${record.country}</td>
+<td>${record.state}</td>
+<td>${record.city}</td>
+
+<td>
+<img src="/static/uploads/${record.photo}" width="60">
+</td>
+
+<td>
+<button onclick="window.location.href='/addstudent?id=${record.sno}'">Edit</button>
+<button onclick="viewStudent(${record.sno})">View</button>
+<button onclick="deleteStudent(${record.sno})">Delete</button>
+</td>
+        `
+
+        table.appendChild(row)
+    })
+
+    container.appendChild(table)
+    createPagination(totalRecords)
+}
+
+loadData()
+
+// ================= PAGINATION =================
+function createPagination(totalRecords) {
+
+    const pagination = document.getElementById("pagination")
+    pagination.innerHTML = ""
+
+    const totalPages = Math.ceil(totalRecords / limit)
+
+    for (let i = 1; i <= totalPages; i++) {
+
+        const btn = document.createElement("button")
+        btn.innerText = i
+
+        btn.onclick = () => loadData(i)
+
+        if (i === currentPage) {
+            btn.style.backgroundColor = "blue"
+            btn.style.color = "white"
+        }
+
+        pagination.appendChild(btn)
+    }
+}
+
+// ================= VIEW (TOP POPUP) =================
+async function viewStudent(sno) {
+
+    const response = await fetch(`/edit/${sno}`)
+    const record = await response.json()
+
+    let content = `
+        <h3 style="text-align:center;">Student Details</h3>
+
+        <p><b>Name:</b> ${record.name}</p>
+        <p><b>Email:</b> ${record.email}</p>
+        <p><b>Phone:</b> ${record.contact}</p>
+        <p><b>Gender:</b> ${record.gender}</p>
+        <p><b>Course:</b> ${record.courses}</p>
+
+        <p><b>Country:</b> ${record.country}</p>
+        <p><b>State:</b> ${record.state}</p>
+        <p><b>City:</b> ${record.city}</p>
+
+        <p><b>Message:</b> ${record.message}</p>
+
+        <p><b>Photo:</b><br>
+        <img src="/static/uploads/${record.photo}" width="120"></p>
+    `
+
+    document.getElementById("popupContent").innerHTML = content
+    document.getElementById("topPopup").style.display = "block"
+}
+
+// ================= CLOSE POPUP =================
+function closeTopPopup() {
+    document.getElementById("topPopup").style.display = "none"
+}
+
+// ================= DELETE =================
+async function deleteStudent(sno) {
+
+    const confirmDelete = confirm("Are you sure you want to delete?")
+
+    if (confirmDelete) {
+
+        await fetch(`/delete/${sno}`)
+
+        alert("Deleted successfully")
+        loadData(currentPage)
+    }
+}
+
+</script>
+
+</body>
+</html>

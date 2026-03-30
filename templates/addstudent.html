@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Student Form</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f5f5f5;
+            font-family: 'Times New Roman', Times, serif
+        }
+
+        .navbar {
+            background: #425e7a;
+            padding: 10px;
+        }
+
+        .navbar .logo {
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 100px;
+            float: right;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+        }
+
+        .form-container {
+            width: 60%;
+            margin: 40px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px #ccc;
+        }
+
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .form-control,
+        .form-select {
+            margin-bottom: 15px;
+        }
+
+        .logo {
+            font-weight: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <span class="logo">Student Management System</span>
+        <ul class="nav-links">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/addstudent">Add Student</a></li>
+            <li><a href="/report">Report</a></li>
+            <li><a href="/logout">Logout</a></li>
+        </ul>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-container">
+        <h2 class="text-center mb-4">Registration Form</h2>
+
+        <form id="form1" enctype="multipart/form-data">
+
+            <input type="hidden" name="id" value="{{ result.sno if result else '' }}">
+
+            <!-- NAME -->
+            <label>Name:</label>
+            <input type="text" name="fname" class="form-control" placeholder="Enter Name"
+                value="{{ result.name if result else '' }}">
+
+            <!-- GENDER -->
+            <label>Gender:</label><br>
+            <input type="radio" name="gender" value="Male"
+                {% if result and result.gender == "Male" %}checked{% endif %}> Male
+
+            <input type="radio" name="gender" value="Female" class="ms-3"
+                {% if result and result.gender == "Female" %}checked{% endif %}> Female
+            <br>
+
+            <!-- PHONE -->
+            <label>Contact:</label>
+            <input type="number" name="phone" class="form-control" placeholder="Enter Phone"
+                value="{{ result.contact if result else '' }}">
+
+            <!-- EMAIL -->
+            <label>Email:</label>
+            <input type="email" name="mail" class="form-control" placeholder="Enter Email"
+                value="{{ result.email if result else '' }}">
+
+            <!-- COURSE -->
+            <label>Course:</label>
+            <div class="d-flex gap-2">
+                <select id="course" name="course" class="form-select">
+                    <option value="">Select Course</option>
+
+                    <option value="Python" {% if result and result.courses=="Python" %}selected{% endif %}>Python</option>
+                    <option value="Java" {% if result and result.courses=="Java" %}selected{% endif %}>Java</option>
+                    <option value="Full Stack" {% if result and result.courses=="Full Stack" %}selected{% endif %}>Full Stack</option>
+                    <option value="Data Science" {% if result and result.courses=="Data Science" %}selected{% endif %}>Data Science</option>
+                    <option value="AI & ML" {% if result and result.courses=="AI & ML" %}selected{% endif %}>AI & ML</option>
+
+                    {% for c in courses %}
+                    <option value="{{ c.course_name }}"
+                        {% if result and result.courses == c.course_name %}selected{% endif %}>
+                        {{ c.course_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <button type="button" class="btn btn-primary"
+                    data-bs-toggle="modal" data-bs-target="#courseModal">Add</button>
+            </div>
+
+            <!-- COUNTRY -->
+            <label>Country:</label>
+            <select id="country" name="country" class="form-select">
+                <option>Select Country</option>
+            </select>
+
+            <!-- STATE -->
+            <label>City:</label>
+            <select id="state" name="state" class="form-select" disabled>
+                <option>Select City</option>
+            </select>
+
+            <!-- CITY -->
+            <label>State:</label>
+            <select id="city" name="city" class="form-select" disabled>
+                <option>Select State</option>
+            </select>
+
+            <!-- MESSAGE -->
+            <label>Message:</label>
+            <textarea name="message" class="form-control"
+                placeholder="Enter Message">{{ result.message if result else '' }}</textarea>
+
+            <!-- PHOTO -->
+            <label>Photo:</label>
+            <input type="file" name="photo" class="form-control">
+
+            <!-- SUBMIT -->
+            <button type="submit" class="btn btn-success w-100 mt-3">Submit</button>
+
+        </form>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modal fade" id="courseModal">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5>Add Course</h5>
+                    <button class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="text" id="newCourse" class="form-control" placeholder="Enter course">
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-primary" onclick="saveCourse()">Save</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        // COUNTRY
+        async function loadCountries() {
+            const res = await fetch("https://countriesnow.space/api/v0.1/countries/positions");
+            const data = await res.json();
+
+            data.data.forEach(c => {
+                let opt = new Option(c.name, c.name);
+                country.add(opt);
+            });
+        }
+
+        // STATE
+        async function loadStates(countryName) {
+            state.innerHTML = `<option>Select State</option>`;
+            city.innerHTML = `<option>Select City</option>`;
+            state.disabled = true;
+            city.disabled = true;
+
+            const res = await fetch("https://countriesnow.space/api/v0.1/countries/states", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ country: countryName })
+            });
+
+            const data = await res.json();
+
+            data.data.states.forEach(s => {
+                state.add(new Option(s.name, s.name));
+            });
+
+            state.disabled = false;
+        }
+
+        // CITY
+        async function loadCities(countryName, stateName) {
+            city.innerHTML = `<option>Select City</option>`;
+            city.disabled = true;
+
+            const res = await fetch("https://countriesnow.space/api/v0.1/countries/state/cities", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ country: countryName, state: stateName })
+            });
+
+            const data = await res.json();
+
+            data.data.forEach(c => {
+                city.add(new Option(c, c));
+            });
+
+            city.disabled = false;
+        }
+
+        country.onchange = () => loadStates(country.value);
+        state.onchange = () => loadCities(country.value, state.value);
+
+        // LOAD + PREFILL (EDIT SUPPORT)
+        window.onload = async () => {
+
+            await loadCountries();
+
+            let selectedCountry = "{{ result.country if result else '' }}";
+            let selectedState = "{{ result.state if result else '' }}";
+            let selectedCity = "{{ result.city if result else '' }}";
+
+            if (selectedCountry) {
+                country.value = selectedCountry;
+                await loadStates(selectedCountry);
+            }
+
+            if (selectedState) {
+                state.value = selectedState;
+                await loadCities(selectedCountry, selectedState);
+            }
+
+            if (selectedCity) {
+                city.value = selectedCity;
+            }
+        };
+
+        // SAVE COURSE
+        async function saveCourse() {
+            let val = newCourse.value.trim();
+            if (!val) return alert("Enter course");
+
+            course.add(new Option(val, val));
+            course.value = val;
+
+            await fetch("/add-course", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ course: val })
+            });
+
+            bootstrap.Modal.getInstance(courseModal).hide();
+            newCourse.value = "";
+        }
+
+        // SUBMIT
+        form1.onsubmit = async (e) => {
+            e.preventDefault();
+
+            let formData = new FormData(form1);
+
+            let res = await fetch("/addstudent", {
+                method: "POST",
+                body: formData
+            });
+
+            let data = await res.json();
+
+            if (data.status === "success") {
+                alert("Saved successfully");
+                window.location.href = "/report";
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>

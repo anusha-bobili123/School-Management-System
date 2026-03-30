@@ -1,0 +1,115 @@
+body{
+    font-family: Arial, Helvetica, sans-serif;
+    margin:0;
+    padding:0;
+    background:#f4f6f9;
+}
+
+/* NAVBAR */
+
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#337386;
+    padding:14px 40px;
+}
+
+.logo{
+    color:white;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.nav-links{
+    list-style:none;
+    display:flex;
+    gap:25px;
+    font-weight:bold;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:white;
+    font-size:16px;
+    padding:6px 12px;
+    border-radius:4px;
+    font-weight:bold;
+}
+
+.nav-links a:hover{
+    background:#3498db;
+}
+
+/* HEADINGS */
+
+h2{
+    text-align:center;
+    margin-top:20px;
+    color:#333;
+}
+
+/* TABLE */
+
+#table-container table{
+    margin:auto;
+    margin-top:40px;
+    width:80%;
+    border-collapse:collapse;
+    background:white;
+    box-shadow:0px 3px 10px rgba(0,0,0,0.1);
+}
+
+#table-container th,
+#table-container td{
+    padding:10px;
+    border:1px solid #ccc;
+    text-align:center;
+}
+
+#table-container th{
+    background:#2b82b5;
+    color:white;
+}
+
+/* FORM */
+
+form table{
+    margin:auto;
+    border:1px solid #ccc;
+    border-radius:8px;
+    padding:30px;
+    width: 60%;
+    
+    /* box-shadow: 10px 20px; */
+}
+
+input[type="text"],
+input[type="number"],
+textarea,
+select{
+    padding:10px;
+    border-radius:4px;
+    border:1px solid #ccc;
+    width: 70%;
+    margin: 5px;
+}
+
+/* PAGINATION */
+
+#pagination{
+    text-align:center;
+    margin-top:20px;
+}
+
+#pagination button{
+    margin:5px;
+    padding:6px 12px;
+    border:1px solid #ccc;
+    background:white;
+}
+
+#pagination button:hover{
+    background:#487fa3;
+    color:white;
+}

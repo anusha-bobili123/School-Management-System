@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>login page</title>
+    <style>
+        body {
+            text-align: center;
+        }
+
+        form {
+            border: 1px solid rgb(76, 139, 198);
+            width: 50%;
+            margin: auto;
+            padding: 10px;
+            box-shadow: 2px 1px 2px 2px rgb(151, 147, 147);
+            border-radius: 5px;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            /* background-color: rgb(159, 196, 195); */
+        }
+
+        input {
+            text-align: center;
+            padding: 15px;
+            border-radius: 4px;
+            width: 30%;
+            margin: auto;
+            display: block;
+            margin-block-start: 15px;
+            border: 2px solid rgb(133, 187, 205);
+        }
+
+        input[type="submit"],
+        button {
+            background-color: rgb(105, 157, 187);
+            color: white;
+            padding: 10px;
+            width: 10%;
+            margin: 10px;
+            border-radius: 5px;
+            border-color: rgb(33, 144, 199);
+        }
+    </style>
+</head>
+
+<body>
+    <form id="loginForm">
+        <h2><strong>Login</strong></h2>
+        <label for="email"></label>
+        <input type="text" id="email" name="email" placeholder="Enter your email">
+        <label for="password"></label>
+        <input type="password" id="password" name="password" placeholder="Enter password">
+        <button type="submit"><strong>Login</strong></button>
+    </form>
+    <a href="/create-user"><strong>Create New User</strong></a>
+    <br><br>
+    <a href="/forgot-password"><strong>Forgot Password</strong></a>
+
+
+<script>
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const email = document.getElementById("email").value;
+        const password = document.getElementById("password").value;
+
+        try {
+
+            const response = await fetch("/login", {
+                method: "POST",
+                headers: {"Content-Type": "application/json" },
+                body: JSON.stringify({
+                    email: email,
+                    password: password})
+            });
+
+            if (!response.ok) {
+                throw new Error("Server error");
+            }
+            const result = await response.json();
+            if (result.status === "success") {
+                // alert("Login Successful");
+                window.location.href = "/dashboard";
+            } else {
+                alert(result.message);
+            }
+
+        } catch (error) {
+            console.error("Login Error:", error);
+            alert("Something went wrong. Please try again.");
+        }
+    });
+</script>
+</body>
+</html>

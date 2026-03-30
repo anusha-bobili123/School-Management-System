@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="../static/style.css">
+
+    <style>
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .card {
+            background: #6098cd;
+            color: white;
+            padding: 30px;
+            width: 200px;
+            text-align: center;
+            border-radius: 10px;
+            font-size: 20px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .card h1 {
+            margin: 10px 0;
+            font-size: 40px;
+        }
+    </style>
+</head>
+
+<!-- ✅ CHANGE BODY HERE -->
+<body onload="noBack();">
+
+    <nav class="navbar">
+        <div class="logo">School App</div>
+        <ul class="nav-links">
+            <li><a href="/dashboard">Dashboard</a></li>
+            <li><a href="/addstudent">Add Student</a></li>
+            <li><a href="/report">Report</a></li>
+
+            <!-- ✅ CHANGE THIS LINE -->
+            <li><a href="#" onclick="logoutUser()">Logout</a></li>
+        </ul>
+    </nav>
+
+    <h2 style="text-align:center;">Welcome {{name}}</h2>
+
+    <!-- DASHBOARD CARDS -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>Total Students</h3>
+            <h1>{{ total_students }}</h1>
+        </div>
+
+        <div class="card">
+            <h3>Total Courses</h3>
+            <h1>{{ total_courses }}</h1>
+        </div>
+
+    </div>
+
+    <!-- ✅ ADD THIS SCRIPT (LOGOUT CONFIRM) -->
+    <script>
+        function logoutUser() {
+            const confirmLogout = confirm("Are you sure you want to logout?");
+            if (confirmLogout) {
+                window.location.href = "/logout";
+            }
+        }
+    </script>
+
+    <!-- ✅ ADD THIS SCRIPT (PREVENT BACK BUTTON) -->
+    <script>
+        window.history.forward();
+        function noBack() {
+            window.history.forward();
+        }
+    </script>
+
+</body>
+
+</html>

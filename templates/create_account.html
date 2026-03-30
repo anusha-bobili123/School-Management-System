@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create account</title>
+    <style>
+        body {
+            text-align: center;
+        }
+
+        form {
+            border: 2px solid rgb(39, 97, 151);
+            width: 50%;
+            margin: auto;
+            padding: 10px;
+            box-shadow: 2px 1px 2px 2px rgb(61, 61, 61);
+            border-radius: 5px;
+            margin-top: 20px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            text-align: center;
+            padding: 8px;
+            border-radius: 4px;
+            width: auto;
+            margin: auto;
+            display: block;
+            margin-block-start: 15px;
+            border: 2px solid rgb(220, 215, 220);
+        }
+
+        input[type="submit"],
+        button {
+            background-color: 
+                rgb(34, 102, 153);
+            color: white;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <form id="registerForm">
+        <label for="username"></label>
+        <input type="text" id="username" name="username" placeholder="User name">
+        <label for="email"></label>
+        <input type="text" id="email" name="email" placeholder="Enter your email">
+        <lable for="password"></lable>
+        <input type="password" id="password" name="password" placeholder="Enter password">
+        <button type="submit">register</button>
+    </form>
+    
+    <a href="/"><strong>Back to Login</strong></a>
+
+
+    <script>
+        document.getElementById("registerForm").addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const username = document.getElementById("username").value;
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const response = await fetch("/register", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        username: username,
+                        email: email,
+                        password: password
+                    })
+                });
+                if (!response.ok) {
+                    throw new Error("Server error");
+                }
+                const result = await response.json();
+                if (result.status === "success") {
+                    alert("Registration Successful");
+                    window.location.href = "/";
+                } else {
+                    alert(result.message);
+                }
+
+            } catch (error) {
+                console.error("Register Error:", error);
+                alert("Something went wrong. Please try again.");
+            }
+        });
+    </script>
+</body>
+
+</html>
